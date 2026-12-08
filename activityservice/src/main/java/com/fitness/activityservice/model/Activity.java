@@ -54,7 +54,8 @@ public class Activity {
 	@PrePersist
 	public void onCreate() {
 		createdAt = LocalDateTime.now();
-		
+		updatedAt = LocalDateTime.now();
+
 	}
 
 	@PreUpdate

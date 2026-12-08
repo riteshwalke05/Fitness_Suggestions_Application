@@ -1,5 +1,9 @@
 package com.fitness.activityservice.service;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 
 import com.fitness.activityservice.dto.ActivityRequest;
@@ -12,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class ActivityService {
-	
+
 	private final ActivityRepository activityRepository;
 
 	public ActivityResponse trackActivity(ActivityRequest request) {
@@ -33,6 +37,7 @@ public class ActivityService {
 	private ActivityResponse mapToResponse(Activity activity) {
 
 		ActivityResponse response = new ActivityResponse();
+
 		response.setId(activity.getId());
 		response.setUserId(activity.getUserId());
 		response.setType(activity.getType());
@@ -46,5 +51,26 @@ public class ActivityService {
 		return response;
 
 	}
+
+	public List<ActivityResponse> getUserActivities(String userId) {
+		List<Activity> activities = activityRepository.findByUserId(userId);
+		return activities.stream()
+				.map(this::mapToResponse)
+				.collect(Collectors.toList());
+	}
+
+	public ActivityResponse getActivityById(String activityId) {
+
+	    Optional<Activity> optional = activityRepository.findById(activityId);
+
+	    if (optional.isEmpty()) {
+	        throw new RuntimeException("Activity Not Found");
+	    }
+
+	    Activity activity = optional.get();
+
+	    return mapToResponse(activity);
+	}
+
 
 }
